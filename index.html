@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>RAPI da Escola</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="theme-color" content="#0ea5e9">
+  <link rel="icon" href="icons/icon-192.png">
+  <style>
+    :root{--bg:#0b1020;--panel:#0f172a;--muted:#94a3b8;--text:#e2e8f0;--brand:#0ea5e9;--ok:#10b981;--warn:#f59e0b;--bad:#ef4444}
+    *{box-sizing:border-box}
+    body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,Helvetica,Arial,sans-serif;background:linear-gradient(180deg,#0b1020,#111827);color:var(--text);min-height:100vh}
+    header{position:sticky;top:0;background:rgba(15,23,42,.85);backdrop-filter:blur(8px);border-bottom:1px solid #1f2937;z-index:50}
+    header .wrap{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:14px 16px}
+    h1{font-size:18px;margin:0;letter-spacing:.2px}
+    .badge{font-size:12px;background:rgba(14,165,233,.15);color:#7dd3fc;border:1px solid rgba(125,211,252,.2);padding:2px 8px;border-radius:999px}
+    main{max-width:1100px;margin:0 auto;padding:16px}
+    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+    .card{background:linear-gradient(180deg,#0f172a,#0b1324);border:1px solid #1f2937;border-radius:16px;padding:14px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+    .card h2{font-size:16px;margin:0 0 10px 0}
+    label{display:block;font-size:12px;color:var(--muted);margin-bottom:4px}
+    input[type="text"], input[type="month"], input[type="date"], select, textarea {width:100%;padding:10px;border-radius:10px;border:1px solid #27354a;background:#0c1426;color:var(--text)}
+    input::file-selector-button{border:none;background:#0c1426;color:var(--muted);padding:8px;border-radius:8px;margin-right:8px}
+    button{background:linear-gradient(180deg,#0ea5e9,#0284c7);color:white;border:none;padding:10px 12px;border-radius:12px;font-weight:600;cursor:pointer}
+    button.ghost{background:#0c1426;border:1px solid #223148;color:#cbd5e1}
+    table{width:100%;border-collapse:collapse}
+    th, td{padding:8px;border-bottom:1px solid #233044;font-size:13px}
+    th{color:#cbd5e1;text-align:left}
+    .row{display:flex;gap:8px;align-items:end;flex-wrap:wrap}
+    .pill{display:inline-flex;gap:6px;align-items:center;padding:4px 8px;border-radius:999px;border:1px solid #263247;color:#cbd5e1;background:#0c1426;font-size:12px;margin-right:6px}
+    .ok{color:#86efac;border-color:#14532d;background:#052e16}
+    .warn{color:#fde68a;border-color:#78350f;background:#451a03}
+    .bad{color:#fecaca;border-color:#7f1d1d;background:#450a0a}
+    .footer{margin-top:24px;color:#94a3b8;font-size:12px;text-align:center}
+    .hidden{display:none}
+    .spacer{height:6px}
+    .danger{background:linear-gradient(180deg,#ef4444,#b91c1c)}
+    .muted{color:#9aa6b2}
+    .tabs{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap}
+    .tabs button{background:#0c1426;border:1px solid #243044;color:#94a3b8}
+    .tabs button.active{background:linear-gradient(180deg,#0ea5e9,#0284c7);color:white;border:none}
+    .small{font-size:12px}
+    .note{font-size:12px;color:#9aa6b2;margin-top:6px}
+    a{color:#7dd3fc}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <div style="display:flex;gap:10px;align-items:center">
+        <img src="icons/icon-192.png" alt="" width="28" height="28" style="border-radius:8px" />
+        <h1>RAPI da Escola</h1>
+        <span class="badge">Offline • PWA</span>
+      </div>
+      <div class="row">
+        <button class="ghost" id="btnBackup">Fazer backup (.json)</button>
+        <input type="file" id="restoreFile" accept=".json" class="hidden">
+        <button class="ghost" id="btnRestore">Restaurar</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="tabs">
+      <button data-tab="cadastros" class="active">1) Cadastros</button>
+      <button data-tab="calendario">2) Calendário</button>
+      <button data-tab="horarios">3) Horários</button>
+      <button data-tab="faltas">4) Faltas</button>
+      <button data-tab="relatorios">5) Relatórios</button>
+      <button data-tab="ajuda">Ajuda</button>
+    </div>
+
+    <section id="cadastros" class="card">
+      <h2>Professores</h2>
+      <div class="row">
+        <div style="flex:1">
+          <label>Nome do professor</label>
+          <input id="profNome" type="text" placeholder="Ex.: Maria Souza" />
+        </div>
+        <div>
+          <button id="addProf">Adicionar</button>
+        </div>
+        <div style="flex:1"></div>
+        <div>
+          <input type="file" id="csvProfs" accept=".csv">
+          <div class="note">Importar CSV com cabeçalho: nome</div>
+        </div>
+      </div>
+      <div class="spacer"></div>
+      <table id="tblProfs">
+        <thead><tr><th>Nome</th><th class="small">Ações</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </section>
+
+    <section id="calendario" class="card hidden">
+      <h2>Calendário Escolar</h2>
+      <div class="row">
+        <div><label>Mês de referência</label><input id="mesRef" type="month"></div>
+        <div><button id="gerarMes">Gerar dias do mês</button></div>
+        <div><input type="file" id="csvCal" accept=".csv"><div class="note">Importar CSV: data(YYYY-MM-DD),status [letivo|sabado_letivo|feriado|nao_letivo]</div></div>
+      </div>
+      <div class="spacer"></div>
+      <table id="tblCal">
+        <thead><tr><th>Data</th><th>Dia</th><th>Status</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </section>
+
+    <section id="horarios" class="card hidden">
+      <h2>Horários (por professor)</h2>
+      <div class="row">
+        <div style="flex:1">
+          <label>Professor</label>
+          <select id="selProfHorario"></select>
+        </div>
+        <div class="note">Informe quantas aulas por dia da semana</div>
+      </div>
+      <div class="spacer"></div>
+      <table id="tblHorario">
+        <thead><tr><th>Dia</th><th>Aulas</th></tr></thead>
+        <tbody></tbody>
+      </table>
+      <div class="spacer"></div>
+      <button id="salvarHorario">Salvar</button>
+    </section>
+
+    <section id="faltas" class="card hidden">
+      <h2>Registro de Faltas</h2>
+      <div class="row">
+        <div>
+          <label>Data</label>
+          <input id="faltaData" type="date">
+        </div>
+        <div>
+          <label>Professor</label>
+          <select id="faltaProf"></select>
+        </div>
+        <div>
+          <label>Aulas faltadas</label>
+          <input id="faltaAulas" type="text" placeholder="Ex.: 2">
+        </div>
+        <div>
+          <button id="addFalta">Registrar</button>
+        </div>
+      </div>
+      <div class="spacer"></div>
+      <table id="tblFaltas">
+        <thead><tr><th>Data</th><th>Professor</th><th>Aulas</th><th>Ações</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </section>
+
+    <section id="relatorios" class="card hidden">
+      <h2>Relatórios Mensais</h2>
+      <div class="row">
+        <div><label>Mês</label><input id="relMes" type="month"></div>
+        <div><button id="gerarRel">Gerar Relatório</button></div>
+        <div><button id="baixarCSV" class="ghost">Baixar CSV</button></div>
+      </div>
+      <div class="spacer"></div>
+      <table id="tblRel">
+        <thead><tr><th>Professor</th><th>Aulas Previstas</th><th>Aulas Dadas</th><th>Faltas</th><th>% Cumprimento</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </section>
+
+    <section id="ajuda" class="card hidden">
+      <h2>Como usar</h2>
+      <ol class="small">
+        <li>Cadastre professores ou importe um CSV simples.</li>
+        <li>Configure o <b>calendário</b> do mês: gere os dias e marque cada data como <i>letivo</i>, <i>sábado letivo</i>, <i>feriado</i> ou <i>não letivo</i>. Também é possível importar CSV.</li>
+        <li>Defina os <b>horários</b> de cada professor: quantidade de aulas por dia (seg a sáb).</li>
+        <li>Registre <b>faltas</b> por data e professor (número de aulas).</li>
+        <li>Em <b>Relatórios</b>, escolha o mês para ver <u>aulas previstas</u>, <u>dadas</u> e <u>faltas</u> (RAPI). Exporte em CSV.</li>
+      </ol>
+      <p class="note">Todos os dados ficam salvos no seu dispositivo (localStorage). Use "Backup" para salvar um arquivo .json e "Restaurar" para carregar em outro aparelho.</p>
+      <p class="note">Instale no Android: abra no Chrome → Menu ⋮ → "Adicionar à tela inicial". O app funciona offline.</p>
+    </section>
+
+    <div class="footer">Feito para coordenadores | v1.0 • 2025</div>
+  </main>
+  <script src="app.js"></script>
+  <script>
+    if ('serviceWorker' in navigator) { navigator.serviceWorker.register('./sw.js'); }
+  </script>
+</body>
+</html>
